@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>LegalRent — Talabalar uchun maklersiz va qonuniy ijara platformasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #e2e8f0;
+  --surface-soft: #f8fafc;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #cbd5e1;
+  --navy: #14213d;
+  --navy-light: #1e3a8a;
+  --teal: #0d9488;
+  --teal-dark: #0f766e;
+  --teal-soft: #ccfbf1;
+  --gold: #d97706;
+  --gold-soft: #fef3c7;
+  --danger: #dc2626;
+  --shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.1);
+  --radius: 16px;
+}
+
+[data-theme="dark"] {
+  --bg: #080c14;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --surface-soft: #162032;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --border: #273449;
+  --navy: #1e293b;
+  --navy-light: #3b82f6;
+  --teal: #14b8a6;
+  --teal-dark: #0d9488;
+  --teal-soft: rgba(20, 184, 166, 0.16);
+  --gold: #f59e0b;
+  --gold-soft: rgba(245, 158, 11, 0.16);
+  --shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.55);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  transition: background 0.2s, color 0.2s;
+}
+
+.container { max-width: 1220px; margin: 0 auto; padding: 0 16px; }
+
+/* Simulated Incoming SMS Push Notification */
+#smsBanner {
+  position: fixed;
+  top: -140px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(440px, calc(100vw - 24px));
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #14b8a6;
+  border-radius: 16px;
+  padding: 14px 16px;
+  z-index: 9999;
+  box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+  transition: top 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#smsBanner.show { top: 16px; }
+
+/* Auth Gate Screen */
+#authGate {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  background: radial-gradient(circle at top right, rgba(13,148,136,0.16), transparent 45%),
+              radial-gradient(circle at bottom left, rgba(20,33,61,0.22), transparent 50%),
+              var(--bg);
+}
+.auth-shell {
+  width: 100%;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.18);
+}
+@media (max-width: 840px) { .auth-shell { grid-template-columns: 1fr; } }
+
+.auth-left {
+  background: linear-gradient(145deg, #0f172a 0%, #14213d 55%, #0f766e 100%);
+  color: #fff;
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+.auth-right {
+  padding: 34px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.otp-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin: 8px 0;
+}
+.otp-box {
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  padding: 10px 4px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+}
+.otp-box:focus { border-color: var(--teal); background: var(--surface); }
+
+/* Header & Nav */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+.nav-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 68px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.22rem;
+  color: var(--text);
+  cursor: pointer;
+  background: none;
+  border: none;
+  flex-shrink: 0;
+}
+.nav-tabs {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 4px 0;
+  scrollbar-width: none;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.84rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.tab-btn:hover { background: var(--surface-soft); color: var(--text); }
+.tab-btn.active { background: var(--navy); color: #fff; }
+[data-theme="dark"] .tab-btn.active { background: var(--teal); color: #042f2e; }
+.nav-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+/* Buttons & Inputs */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 11px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  transition: transform 0.1s, opacity 0.15s, background 0.15s;
+}
+.btn:hover { opacity: 0.92; }
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn-navy { background: #14213d; color: #fff; border-color: #14213d; }
+.btn-gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+.btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+.btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
+
+input, select, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+}
+label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+
+/* Layout Cards & Grids */
+main { padding: 24px 0 64px; }
+.section-view { display: none; animation: fadeIn 0.22s ease; }
+.section-view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+@media (max-width: 960px) { .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, #0f172a 0%, #14213d 55%, #0f766e 100%);
+  color: #fff;
+  border-radius: 22px;
+  padding: 36px 32px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.hero h1 { font-size: clamp(1.7rem, 3.4vw, 2.65rem); font-weight: 800; line-height: 1.18; max-width: 780px; }
+.hero p { margin-top: 12px; color: rgba(255, 255, 255, 0.88); max-width: 680px; font-size: 0.98rem; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.badge-teal { background: var(--teal-soft); color: var(--teal-dark); }
+[data-theme="dark"] .badge-teal { color: #5eead4; }
+.badge-gold { background: var(--gold-soft); color: var(--gold); }
+.badge-navy { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+
+/* Apartment Card & Real Photo Gallery */
+.apt-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  transition: transform 0.16s, border-color 0.16s;
+}
+.apt-card:hover { transform: translateY(-4px); border-color: var(--teal); }
+.apt-photo-wrap {
+  position: relative;
+  height: 205px;
+  border-radius: 13px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  background: #1e293b;
+}
+.apt-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+.apt-card:hover .apt-photo-wrap img { transform: scale(1.03); }
+.photo-top-badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.photo-pill-dark {
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.photo-pill-green {
+  background: #10b981;
+  color: #052e16;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.photo-nav-bar {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.photo-dots {
+  display: flex;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.65);
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+.photo-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.45);
+  border: none;
+  cursor: pointer;
+}
+.photo-dot.active { background: #14b8a6; width: 18px; border-radius: 999px; }
+.photo-gallery-btn {
+  background: rgba(15, 23, 42, 0.78);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.25);
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.apt-meta { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0; }
+.apt-price { font-size: 1.24rem; font-weight: 800; color: var(--teal); }
+
+/* Chat / Concierge */
+.chat-box {
+  height: 360px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.msg {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  white-space: pre-line;
+}
+.msg.bot { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; }
+.msg.user { background: var(--teal); color: #fff; align-self: flex-end; }
+
+/* Contract Document Preview */
+.contract-paper {
+  background: #ffffff;
+  color: #111827;
+  border: 2px solid #1e293b;
+  border-radius: 8px;
+  padding: 28px;
+  font-family: 'Times New Roman', Georgia, serif;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.contract-stamp {
+  display: inline-block;
+  border: 2px solid #0d9488;
+  color: #0f766e;
+  padding: 6px 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: 0.75rem;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Modal & Toast */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 13, 22, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 80;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  max-width: 620px;
+  width: 100%;
+  padding: 22px;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+#toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0f172a;
+  color: #fff;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  z-index: 100;
+  display: none;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #printableContract, #printableContract * { visibility: visible; }
+  #printableContract { position: absolute; left: 0; top: 0; width: 100%; border: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- Simulated Incoming SMS Notification -->
+<div id="smsBanner">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+    <span style="font-size:0.75rem;font-weight:800;color:#5eead4;">💬 XABAR (SMS) · LegalRent UZ</span>
+    <span style="font-size:0.72rem;color:#94a3b8;">Hozir</span>
+  </div>
+  <div style="font-size:0.9rem;">LegalRent tizimiga kirish uchun tasdiqlash kodingiz: <b id="smsBannerCode" style="font-size:1.1rem;color:#fbbf24;letter-spacing:2px;">482915</b></div>
+  <div style="margin-top:8px;display:flex;gap:8px;">
+    <button class="btn btn-primary btn-sm" onclick="autoFillOtp()">⚡ Kodni avtomatik kiritish</button>
+    <button class="btn btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border:none;" onclick="document.getElementById('smsBanner').classList.remove('show')">Yopish</button>
+  </div>
+</div>
+
+<!-- ==================== AUTHENTICATION / SMS VERIFICATION GATE ==================== -->
+<div id="authGate">
+  <div class="auth-shell">
+    <div class="auth-left">
+      <div>
+        <!-- Custom LegalRent Vector Logo -->
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
+          <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="16" fill="#ffffff"/>
+            <path d="M14 29L32 14L50 29" stroke="#14213d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M21 27V37C21 44.5 32 50 32 50C32 50 43 44.5 43 37V27" stroke="#14213d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M26.5 35.5L30.5 39.5L40 29.5" stroke="#0d9488" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div style="font-size:1.45rem;font-weight:800;letter-spacing:-0.4px;">LegalRent</div>
+            <div style="font-size:0.75rem;color:#5eead4;font-weight:700;">TASDIQLANGAN TALABA IJARASI</div>
+          </div>
+        </div>
+
+        <h2 style="font-size:1.75rem;font-weight:800;line-height:1.22;margin-bottom:12px;">Xavfsiz ijara SMS va Shaxsni tasdiqlashdan boshlanadi.</h2>
+        <p style="font-size:0.92rem;color:rgba(255,255,255,0.84);">Firibgarlar va soxta maklerlarni platformaga kiritmaslik uchun har bir foydalanuvchi telefon raqami va SMS kod orqali verifikatsiyadan o‘tadi.</p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:0.86rem;">
+        <div style="background:rgba(255,255,255,0.1);padding:11px 14px;border-radius:12px;">✅ <b>12 ta kadastr tekshirilgan</b> Toshkent kvartiralari bazasi</div>
+        <div style="background:rgba(255,255,255,0.1);padding:11px 14px;border-radius:12px;">📜 <b>Soliq kodeksi 378-modda:</b> Uy egasi uchun 0% daromad solig‘i</div>
+        <div style="background:rgba(255,255,255,0.1);padding:11px 14px;border-radius:12px;">💰 <b>ijara.soliq.uz:</b> Talabaga oyiga 375 000 so‘mgacha kompensatsiya</div>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <div style="margin-bottom:16px;">
+        <span class="badge badge-teal">1-BOSQICH: RO‘YXATDAN O‘TISH & SMS</span>
+        <h3 style="font-size:1.35rem;font-weight:800;margin-top:6px;">Platformaga kirish</h3>
+        <p style="font-size:0.84rem;color:var(--muted);">Ism-sharifingiz, telefon raqamingiz va parolingizni kiriting, so‘ng SMS kodni tasdiqlang.</p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label>Ism va sharifingiz (F.I.Sh.) *</label>
+          <input id="authName" placeholder="Masalan: G‘ulomjonov Baxodir Umidjonovich" value="G‘ulomjonov Baxodir Umidjonovich">
+        </div>
+
+        <div>
+          <label>Telefon raqamingiz *</label>
+          <div style="display:flex;gap:8px;">
+            <input id="authPhone" placeholder="+998 90 123-45-67" value="+998 90 777-01-08">
+            <button type="button" class="btn btn-navy" style="white-space:nowrap;" onclick="sendSmsCode()" id="sendSmsBtn">📲 SMS kod olish</button>
+          </div>
+        </div>
+
+        <div>
+          <label>Parol yarating (yoki kiriting) *</label>
+          <div style="position:relative;">
+            <input type="password" id="authPass" placeholder="Kamida 6 ta belgi" value="LegalRent2026">
+            <button type="button" onclick="togglePassVisibility()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;">👁️</button>
+          </div>
+        </div>
+
+        <!-- SMS Code Verification Block -->
+        <div id="otpSection" style="background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <label style="margin:0;color:var(--text);">6 xonali SMS tasdiqlash kodi *</label>
+            <span id="otpTimerText" style="font-size:0.78rem;font-weight:700;color:var(--teal);">Avval «SMS kod olish» ni bosing</span>
+          </div>
+          <div class="otp-row" id="otpInputs">
+            <input class="otp-box" maxlength="1" oninput="otpNext(this, 0)" onkeydown="otpBack(event, 0)">
+            <input class="otp-box" maxlength="1" oninput="otpNext(this, 1)" onkeydown="otpBack(event, 1)">
+            <input class="otp-box" maxlength="1" oninput="otpNext(this, 2)" onkeydown="otpBack(event, 2)">
+            <input class="otp-box" maxlength="1" oninput="otpNext(this, 3)" onkeydown="otpBack(event, 3)">
+            <input class="otp-box" maxlength="1" oninput="otpNext(this, 4)" onkeydown="otpBack(event, 4)">
+            <input class="otp-box" maxlength="1" oninput="otpNext(this, 5)" onkeydown="otpBack(event, 5)">
+          </div>
+          <div style="font-size:0.76rem;color:var(--muted);">SMS kelmadimi? <a href="javascript:void(0)" onclick="sendSmsCode()" style="color:var(--teal);font-weight:700;">Qayta yuborish</a></div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;padding:12px;font-size:0.95rem;" onclick="verifyAndLogin()">🔓 Tasdiqlash va Platformaga kirish</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP SHELL ==================== -->
+<div id="appShell" style="display:none;">
+  <header>
+    <div class="container nav-wrap">
+      <button class="brand" onclick="switchTab('home')">
+        <!-- LegalRent Custom SVG Logo -->
+        <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="64" height="64" rx="15" fill="#14213d"/>
+          <path d="M14 29L32 14L50 29" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M21 27V37C21 44.5 32 50 32 50C32 50 43 44.5 43 37V27" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M26.5 35.5L30.5 39.5L40 29.5" stroke="#14b8a6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Legal<span style="color:var(--teal);">Rent</span></span>
+      </button>
+
+      <nav class="nav-tabs" id="mainNav">
+        <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">Bosh sahifa</button>
+        <button class="tab-btn" data-tab="catalog" onclick="switchTab('catalog')">🏠 Uylar bazasi (12)</button>
+        <button class="tab-btn" data-tab="concierge" onclick="switchTab('concierge')">🤖 AI Konsyerj</button>
+        <button class="tab-btn" data-tab="roommates" onclick="switchTab('roommates')">👥 Sherik topish</button>
+        <button class="tab-btn" data-tab="contract" onclick="switchTab('contract')">📄 Shartnoma</button>
+        <button class="tab-btn" data-tab="add" onclick="switchTab('add')">➕ Uy joylash</button>
+        <button class="tab-btn" data-tab="profile" onclick="switchTab('profile')">👤 Profilim</button>
+      </nav>
+
+      <div class="nav-actions">
+        <select id="langSel" style="width:auto;padding:6px 8px;font-size:0.78rem;font-weight:700;" onchange="changeLang(this.value)">
+          <option value="uz">UZ</option>
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+        </select>
+        <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn" title="Mavzu">🌙</button>
+        <button class="btn btn-sm" onclick="logoutUser()" title="Chiqish">🚪 Chiqish</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== 1. HOME ==================== -->
+    <section id="tab-home" class="section-view active">
+      <div class="hero">
+        <div class="hero-pill">🛡️ SMS & Kadastr tasdiqlangan · 0% Soliq (378-modda) · Maklersiz</div>
+        <h1 id="heroTitle">Toshkent talabalari uchun maklersiz va qonuniy ijara ekotizimi.</h1>
+        <p id="heroSub">50% makler komissiyasi o‘rniga bor-yo‘g‘i 200 000 so‘m qat’iy to‘lov. Real rasmli kadastr uylari, «Yigitlarga beriladi» filtri va ijara.soliq.uz orqali oylik davlat kompensatsiyasi.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary" onclick="switchTab('catalog')">🏠 Tekshirilgan uylarni ko‘rish (12 ta)</button>
+          <button class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28);" onclick="switchTab('concierge')">🤖 AI byudjet tanlovi</button>
+          <button class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28);" onclick="switchTab('contract')">📄 Shartnoma tuzish</button>
+        </div>
+      </div>
+
+      <!-- Live Stats Bar -->
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="card" style="text-align:center;">
+          <div style="font-size:1.65rem;font-weight:800;color:var(--teal);" id="statListings">12 ta</div>
+          <div style="font-size:0.8rem;color:var(--muted);font-weight:600;">Rasmli va kadastrli uylar</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:1.65rem;font-weight:800;color:var(--navy-light);">200 000 so‘m</div>
+          <div style="font-size:0.8rem;color:var(--muted);font-weight:600;">Qat’iy xizmat haqi (maklersiz)</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:1.65rem;font-weight:800;color:var(--gold);">0% Soliq</div>
+          <div style="font-size:0.8rem;color:var(--muted);font-weight:600;">Uy egasi uchun (SK 378-modda)</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:1.65rem;font-weight:800;color:var(--teal);" id="statContracts">1 ta</div>
+          <div style="font-size:0.8rem;color:var(--muted);font-weight:600;">Tuzilgan shartnomalaringiz</div>
+        </div>
+      </div>
+
+      <!-- Interactive Savings Calculator -->
+      <div class="card" style="margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <span class="badge badge-teal">INTERAKTIV KALKULYATOR</span>
+            <h2 style="font-size:1.3rem;font-weight:800;margin-top:4px;">Makler bilan tejash va ijara.soliq.uz kompensatsiya hisoblagichi</h2>
+          </div>
+          <span style="font-size:0.82rem;color:var(--muted);">Slayderlarni surib real foydani ko‘ring</span>
+        </div>
+
+        <div class="grid-2">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <label>Oylik uy ijara narxi (jami): <b id="calcRentLabel" style="color:var(--teal);">3 600 000 so‘m</b></label>
+              <input type="range" id="calcRent" min="1500000" max="8000000" step="100000" value="3600000" oninput="updateCalc()">
+            </div>
+            <div>
+              <label>Xonadonda yashovchi talabalar soni: <b id="calcRoomsLabel" style="color:var(--teal);">3 nafar talaba</b></label>
+              <input type="range" id="calcStudents" min="1" max="4" step="1" value="3" oninput="updateCalc()">
+            </div>
+            <div>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);">
+                <input type="checkbox" id="calcCompCheck" checked style="width:auto;" onchange="updateCalc()">
+                <span>Davlat ijara kompensatsiyasini hisoblash (ijara.soliq.uz — oyiga 375 000 so‘mgacha)</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
+              <span style="color:var(--muted);">Oddiy makler komissiyasi (40%):</span>
+              <b style="color:var(--danger);text-decoration:line-through;" id="resMakler">1 440 000 so‘m</b>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
+              <span style="color:var(--muted);">LegalRent bir martalik to‘lovi (jami):</span>
+              <b style="color:var(--teal);">200 000 so‘m</b>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
+              <span style="color:var(--muted);">Har bir talabaga tushadigan oylik ijara:</span>
+              <b id="resPerStudent">1 200 000 so‘m / oy</b>
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-weight:700;">1-oyning o‘zida sof tejash:</span>
+              <span style="font-size:1.3rem;font-weight:800;color:var(--teal);" id="resSaved">1 240 000 so‘m</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.86rem;">
+              <span style="color:var(--muted);">10 oylik o‘quv yilida davlat kompensatsiyasi:</span>
+              <b style="color:var(--gold);" id="resComp">3 750 000 so‘m (10 oy)</b>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Preview Cards -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="font-size:1.25rem;font-weight:800;">Eng ko‘p ko‘rilayotgan tekshirilgan kvartiralar</h2>
+        <button class="btn btn-sm btn-primary" onclick="switchTab('catalog')">Barcha 12 ta uyni ko‘rish →</button>
+      </div>
+      <div id="homeFeaturedGrid" class="grid-3"></div>
+    </section>
+
+    <!-- ==================== 2. CATALOG ==================== -->
+    <section id="tab-catalog" class="section-view">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <div>
+          <h2 style="font-size:1.5rem;font-weight:800;">Tekshirilgan talabalar uylari bazasi</h2>
+          <p style="font-size:0.88rem;color:var(--muted);">Har bir uyda 3 tadan xona surati, tasdiqlangan kadastr raqami va to‘g‘ridan-to‘g‘ri mulkdor kontakti mavjud.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="switchTab('add')">+ Rasmli yangi uy qo‘shish</button>
+      </div>
+
+      <!-- Filters -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="grid-4" style="align-items:end;">
+          <div>
+            <label>Tuman</label>
+            <select id="fDistrict" onchange="renderCatalog()">
+              <option value="">Barcha tumanlar (7 ta)</option>
+              <option value="Mirzo Ulug‘bek">Mirzo Ulug‘bek</option>
+              <option value="Yunusobod">Yunusobod</option>
+              <option value="Olmazor">Olmazor (Talabalar shaharchasi)</option>
+              <option value="Chilonzor">Chilonzor</option>
+              <option value="Mirobod">Mirobod</option>
+              <option value="Yakkasaroy">Yakkasaroy</option>
+              <option value="Shayxontohur">Shayxontohur</option>
+            </select>
+          </div>
+          <div>
+            <label>Yaqin OTM</label>
+            <select id="fUni" onchange="renderCatalog()">
+              <option value="">Barcha universitetlar</option>
+              <option value="JIDU (UWED)">JIDU (UWED)</option>
+              <option value="INHA">INHA universiteti</option>
+              <option value="TATU">TATU</option>
+              <option value="O‘zMU / TDTU">O‘zMU / TDTU</option>
+              <option value="TDIU (Narxoz)">TDIU (Narxoz)</option>
+              <option value="WIUT / Turin">WIUT / Turin</option>
+              <option value="TDPU">TDPU (Pedagogika)</option>
+              <option value="TMA">TMA (Tibbiyot akademiyasi)</option>
+            </select>
+          </div>
+          <div>
+            <label>Maksimal oylik narx (jami)</label>
+            <select id="fMaxPrice" onchange="renderCatalog()">
+              <option value="99999999">Cheklanmagan</option>
+              <option value="2500000">2 500 000 so‘mgacha</option>
+              <option value="3300000">3 300 000 so‘mgacha</option>
+              <option value="4000000">4 000 000 so‘mgacha</option>
+            </select>
+          </div>
+          <div>
+            <label>Maxsus filtr</label>
+            <select id="fGender" onchange="renderCatalog()">
+              <option value="">Barchaga (Yigit / Qiz)</option>
+              <option value="Yigitlarga beriladi">✅ Faqat yigitlarga beriladi</option>
+              <option value="Qizlarga beriladi">👩 Faqat qizlarga beriladi</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="catalogGrid" class="grid-3"></div>
+    </section>
+
+    <!-- ==================== 3. AI CONCIERGE ==================== -->
+    <section id="tab-concierge" class="section-view">
+      <div class="grid-2" style="align-items:start;">
+        <div class="card">
+          <span class="badge badge-teal">LEGALRENT AI MATCHER</span>
+          <h2 style="font-size:1.25rem;font-weight:800;margin:6px 0;">Byudjet va OTM bo‘yicha aqlli uy tanlash</h2>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:14px;">Universitet va byudjetingizni kiriting — tizim 12 ta kadastr tekshirilgan uydan eng mos variantlarni tanlab beradi.</p>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <label>Qaysi universitetda o‘qiysiz?</label>
+              <select id="aiUni">
+                <option value="JIDU (UWED)">JIDU — Jahon iqtisodiyoti va diplomatiya universiteti</option>
+                <option value="INHA">INHA — Toshkentdagi Inha universiteti</option>
+                <option value="TATU">TATU — Toshkent axborot texnologiyalari universiteti</option>
+                <option value="O‘zMU / TDTU">O‘zMU / TDTU (Talabalar shaharchasi)</option>
+                <option value="TDIU (Narxoz)">TDIU — Toshkent davlat iqtisodiyot universiteti</option>
+                <option value="WIUT / Turin">WIUT / Turin politexnika universiteti</option>
+                <option value="TDPU">TDPU — Nizomiy nomidagi pedagogika universiteti</option>
+                <option value="TMA">TMA — Toshkent tibbiyot akademiyasi</option>
+              </select>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label>1 kishi uchun oylik byudjet (so‘m)</label>
+                <input type="number" id="aiBudget" value="1200000" step="100000">
+              </div>
+              <div>
+                <label>Necha kishi turasizlar?</label>
+                <select id="aiCount">
+                  <option value="2">2 nafar talaba</option>
+                  <option value="3" selected>3 nafar talaba</option>
+                  <option value="4">4 nafar talaba</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label>Kimlar uchun?</label>
+              <select id="aiGender">
+                <option value="Yigitlarga beriladi">Talaba yigitlar</option>
+                <option value="Qizlarga beriladi">Talaba qizlar</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="runAiMatcher()">✨ Eng mos uylarni topish</button>
+          </div>
+
+          <div id="aiMatchOutput" style="margin-top:16px;"></div>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-gold">YURIDIK & SOLIQ AI YORDAMCHI</span>
+          <h2 style="font-size:1.25rem;font-weight:800;margin:6px 0;">Ijara qonunchiligi bo‘yicha tezkor maslahat</h2>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:10px;">Tayyor savollarni bosing yoki o‘z savolingizni yozing:</p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+            <button class="btn btn-sm" onclick="askLegal('Soliq kodeksi 378-modda nima?')">📜 378-modda (0% soliq)</button>
+            <button class="btn btn-sm" onclick="askLegal('ijara.soliq.uz kompensatsiya qancha?')">💰 Kompensatsiya</button>
+            <button class="btn btn-sm" onclick="askLegal('Subijara va ortiqcha odam kiritish mumkinmi?')">🚫 Subijara taqiqi</button>
+            <button class="btn btn-sm" onclick="askLegal('Firibgarlardan qanday himoyalanaman?')">🛡️ Anti-Fraud</button>
+          </div>
+
+          <div class="chat-box" id="legalChat">
+            <div class="msg bot">Assalomu alaykum! Men LegalRent yuridik maslahatchisiman. Talabalar ijarasi, 0% soliq imtiyozi (378-modda), ijara.soliq.uz kompensatsiyasi yoki shartnoma shartlari bo‘yicha savolingizni bering.</div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <input id="legalInput" placeholder="Savolingizni yozing..." onkeydown="if(event.key==='Enter')sendLegalInput()">
+            <button class="btn btn-primary" onclick="sendLegalInput()">Yuborish</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. ROOMMATES ==================== -->
+    <section id="tab-roommates" class="section-view">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <div>
+          <h2 style="font-size:1.5rem;font-weight:800;">Xonadosh (sherik) topish xonalari</h2>
+          <p style="font-size:0.88rem;color:var(--muted);">O‘z universitetingizdagi SMS tasdiqlangan talabalar bilan birlashib, arzonroq kvartira oling.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('roommateModal')">+ Sherik izlash e’lonini qo‘shish</button>
+      </div>
+
+      <div id="roommatesGrid" class="grid-3"></div>
+    </section>
+
+    <!-- ==================== 5. CONTRACT CONSTRUCTOR ==================== -->
+    <section id="tab-contract" class="section-view">
+      <div class="grid-2" style="align-items:start;">
+        <div class="card">
+          <span class="badge badge-teal">3 QADAMLI KONSTRUKTOR</span>
+          <h2 style="font-size:1.3rem;font-weight:800;margin:6px 0 14px;">Rasmiy yuridik ijara shartnomasi generatori</h2>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="grid-2">
+              <div>
+                <label>1. Uy egasi F.I.Sh.</label>
+                <input id="cLandlord" value="Karimov Rustam Anvarovich" oninput="updateContractPreview()">
+              </div>
+              <div>
+                <label>Kadastr raqami (tasdiqlangan)</label>
+                <input id="cKadastr" value="10:08:03:02:14:5012" oninput="updateContractPreview()">
+              </div>
+            </div>
+
+            <div>
+              <label>Xonadon manzili</label>
+              <input id="cAddress" value="Toshkent sh., Mirzo Ulug‘bek tumani, Buyuk Ipak Yo‘li ko‘chasi, 42-uy, 18-xonadon" oninput="updateContractPreview()">
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label>2. Asosiy ijarachi talaba F.I.Sh.</label>
+                <input id="cStudent" value="G‘ulomjonov Baxodir Umidjonovich" oninput="updateContractPreview()">
+              </div>
+              <div>
+                <label>OTM va telefon raqami</label>
+                <input id="cUni" value="JIDU (UWED) · +998 90 777-01-08" oninput="updateContractPreview()">
+              </div>
+            </div>
+
+            <div>
+              <label>Birga yashovchi sheriklar (Subijarani oldini olish ro‘yxati)</label>
+              <input id="cCoTenants" value="1) Rahimov Azizbek (JIDU); 2) Tursunov Sardor (JIDU)" oninput="updateContractPreview()">
+            </div>
+
+            <div class="grid-3">
+              <div>
+                <label>3. Oylik ijara (so‘m)</label>
+                <input type="number" id="cRent" value="3600000" step="100000" oninput="updateContractPreview()">
+              </div>
+              <div>
+                <label>Garov / Depozit (so‘m)</label>
+                <input type="number" id="cDeposit" value="1000000" step="100000" oninput="updateContractPreview()">
+              </div>
+              <div>
+                <label>Muddat (oy)</label>
+                <select id="cMonths" onchange="updateContractPreview()">
+                  <option value="10" selected>10 oy (O‘quv yili)</option>
+                  <option value="6">6 oy (1 semestr)</option>
+                  <option value="12">12 oy (1 yil)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+              <button class="btn btn-primary" onclick="saveContract()">💾 Shartnomani saqlash</button>
+              <button class="btn btn-navy" onclick="window.print()">🖨️ PDF / Chop etish</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Document Preview -->
+        <div>
+          <div class="contract-paper" id="printableContract">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:2px solid #111827;padding-bottom:12px;margin-bottom:14px;">
+              <div>
+                <div style="font-weight:800;font-size:1.1rem;">TURAR JOYNI IJARAGA BERISH SHARTNOMASI № LR-2026</div>
+                <div style="font-size:0.82rem;color:#4b5563;">O‘zbekiston Respublikasi Fuqarolik kodeksi va Soliq kodeksining 378-moddasiga muvofiq</div>
+              </div>
+              <div class="contract-stamp">✅ Kadastr & 0% Soliq</div>
+            </div>
+
+            <p><b>Toshkent shahri</b> <span style="float:right;" id="docDate">27.11.2026-yil</span></p>
+            <p style="margin-top:10px;">
+              Bir tomondan mulkdor <b id="docLandlord">Karimov Rustam Anvarovich</b> (Kadastr raqami: <b id="docKadastr">10:08:03:02:14:5012</b>), keyingi o‘rinlarda <b>«Ijaraga beruvchi»</b> deb ataluvchi, va ikkinchi tomondan <b id="docUni">JIDU (UWED) · +998 90 777-01-08</b> talabasi <b id="docStudent">G‘ulomjonov Baxodir Umidjonovich</b>, keyingi o‘rinlarda <b>«Ijaraga oluvchi»</b> deb ataluvchi, quyidagilar haqida ushbu shartnomani tuzdilar:
+            </p>
+
+            <p style="margin-top:10px;"><b>1. SHARTNOMA PREDMETI VA YASHOVCHILAR RO‘YXATI</b><br>
+            1.1. Ijaraga beruvchi <b id="docAddress">Toshkent sh., Mirzo Ulug‘bek tumani, Buyuk Ipak Yo‘li ko‘chasi, 42-uy, 18-xonadon</b> manzilida joylashgan xonadonni <b id="docMonths">10</b> oy muddatga vaqtincha yashash uchun topshiradi.<br>
+            1.2. Xonadonda rasman yashash huquqiga ega qo‘shimcha talabalar: <b id="docCoTenants">1) Rahimov Azizbek (JIDU); 2) Tursunov Sardor (JIDU)</b>.<br>
+            1.3. <b>Subijara taqiqi:</b> Ushbu ro‘yxatda ko‘rsatilmagan uchinchi shaxslarni doimiy yashatish yoki xonadonni subijaraga berish qat’iyan taqiqlanadi.</p>
+
+            <p style="margin-top:10px;"><b>2. TO‘LOVLAR, DEPOZIT VA SOLIQ IMTIYOZI</b><br>
+            2.1. Oylik ijara haqi: <b id="docRent">3 600 000</b> so‘m. Qaytariladigan mulk garovi (depozit): <b id="docDeposit">1 000 000</b> so‘m.<br>
+            2.2. O‘zbekiston Respublikasi Soliq kodeksining <b>378-moddasiga</b> asosan, uy-joylarni talabalarga ijaraga berishdan olingan daromadlar <b>0% stavkada</b> soliqqa tortiladi.<br>
+            2.3. Mazkur shartnoma <b>ijara.soliq.uz</b> tizimida elektron hisobga qo‘yiladi va Ijaraga oluvchiga davlat byudjetidan oylik ijara kompensatsiyasini olish huquqini beradi.</p>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;padding-top:12px;border-top:1px dashed #9ca3af;font-size:0.86rem;">
+              <div>
+                <b>IJARAGA BERUVCHI:</b><br>
+                <span id="docSignLandlord">Karimov Rustam Anvarovich</span><br>
+                Kadastr: Tasdiqlangan ✓
+              </div>
+              <div>
+                <b>IJARAGA OLUVCHI:</b><br>
+                <span id="docSignStudent">G‘ulomjonov Baxodir Umidjonovich</span><br>
+                SMS & Talaba ID: Tasdiqlangan ✓
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. ADD LISTING (WITH PHOTO UPLOAD) ==================== -->
+    <section id="tab-add" class="section-view">
+      <div class="card" style="max-width:700px;margin:0 auto;">
+        <span class="badge badge-gold">UY EGASI PORTALI (0 SO‘M KOMISSIYA · 0% SOLIQ)</span>
+        <h2 style="font-size:1.35rem;font-weight:800;margin:6px 0 6px;">Yangi rasmli kvartira e’lonini joylashtirish</h2>
+        <p style="font-size:0.86rem;color:var(--muted);margin-bottom:16px;">Xonadon rasmlarini yuklang va kadastr raqamini kiriting — e’loningiz darhol katalogga qo‘shiladi.</p>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label>E’lon sarlavhasi *</label>
+            <input id="newTitle" placeholder="Masalan: JIDU yonida 3 xonali yorug‘ kvartira">
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>Tuman</label>
+              <select id="newDistrict">
+                <option value="Mirzo Ulug‘bek">Mirzo Ulug‘bek</option>
+                <option value="Yunusobod">Yunusobod</option>
+                <option value="Olmazor">Olmazor</option>
+                <option value="Chilonzor">Chilonzor</option>
+                <option value="Mirobod">Mirobod</option>
+                <option value="Yakkasaroy">Yakkasaroy</option>
+                <option value="Shayxontohur">Shayxontohur</option>
+              </select>
+            </div>
+            <div>
+              <label>Eng yaqin universitet</label>
+              <select id="newUni">
+                <option value="JIDU (UWED)">JIDU (UWED)</option>
+                <option value="INHA">INHA universiteti</option>
+                <option value="TATU">TATU</option>
+                <option value="O‘zMU / TDTU">O‘zMU / TDTU</option>
+                <option value="TDIU (Narxoz)">TDIU (Narxoz)</option>
+                <option value="WIUT / Turin">WIUT / Turin</option>
+                <option value="TDPU">TDPU</option>
+                <option value="TMA">TMA</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label>Oylik ijara narxi (so‘m)</label>
+              <input type="number" id="newPrice" value="3300000" step="100000">
+            </div>
+            <div>
+              <label>Xonalar soni</label>
+              <select id="newRooms">
+                <option value="1">1 xona</option>
+                <option value="2">2 xona</option>
+                <option value="3" selected>3 xona</option>
+                <option value="4">4 xona</option>
+              </select>
+            </div>
+            <div>
+              <label>Sig‘imi (talaba)</label>
+              <select id="newCap">
+                <option value="2">2 kishi</option>
+                <option value="3" selected>3 kishi</option>
+                <option value="4">4 kishi</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>Kadastr raqami</label>
+              <input id="newKadastr" value="10:08:05:11:29:4401">
+            </div>
+            <div>
+              <label>Kimlarga beriladi?</label>
+              <select id="newGender">
+                <option value="Yigitlarga beriladi">✅ Yigitlarga beriladi</option>
+                <option value="Qizlarga beriladi">👩 Qizlarga beriladi</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label>Uy egasi ismi va telefon raqami</label>
+            <input id="newOwner" value="Abdullayev Jamshid (+998 90 912-34-56)">
+          </div>
+          <div>
+            <label>📸 Kvartira rasmlarini yuklang (ixtiyoriy — yuklamasangiz namunaviy rasmlar qo‘yiladi)</label>
+            <input type="file" id="newPhotos" accept="image/*" multiple onchange="previewUploadedPhotos(this)">
+            <div id="uploadPreviewRow" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;"></div>
+          </div>
+          <button class="btn btn-primary" onclick="publishListing()">✅ Kadastrni tekshirish va e’lonni joylash</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. PROFILE ==================== -->
+    <section id="tab-profile" class="section-view">
+      <div class="grid-2" style="align-items:start;">
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+            <div id="profAvatar" style="width:54px;height:54px;border-radius:14px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.2rem;">BG</div>
+            <div>
+              <h2 style="font-size:1.2rem;font-weight:800;" id="profFullName">G‘ulomjonov Baxodir Umidjonovich</h2>
+              <div style="font-size:0.84rem;color:var(--muted);" id="profPhoneText">+998 90 777-01-08 · SMS tasdiqlangan ⭐</div>
+            </div>
+          </div>
+          <div style="background:var(--surface-soft);border:1px solid var(--border);padding:14px;border-radius:12px;font-size:0.88rem;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;"><span>Verifikatsiya holati:</span><b style="color:var(--teal);">SMS + Talaba ID tasdiqlangan ✓</b></div>
+            <div style="display:flex;justify-content:space-between;"><span>Saqlangan uylar:</span><b id="profSavedCount">0 ta</b></div>
+            <div style="display:flex;justify-content:space-between;"><span>Tuzilgan shartnomalar:</span><b id="profContractCount">1 ta</b></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+            <button class="btn btn-sm" onclick="resetDemo()">🔄 Demo ma’lumotlarni tiklash</button>
+            <button class="btn btn-sm btn-danger" onclick="logoutUser()">🚪 Tizimdan chiqish (SMS qayta tekshirish)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:10px;">Saqlangan shartnomalar va sevimli uylar</h3>
+          <div id="profileLists" style="display:flex;flex-direction:column;gap:10px;font-size:0.88rem;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Photo Gallery Lightbox Modal -->
+<div class="modal-backdrop" id="galleryModal" onclick="if(event.target===this)closeModal('galleryModal')">
+  <div class="modal-card" style="max-width:740px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="font-weight:800;font-size:1.05rem;" id="galTitle">Xonadon rasmlari</h3>
+      <button class="btn btn-sm" onclick="closeModal('galleryModal')">✕</button>
+    </div>
+    <div style="border-radius:14px;overflow:hidden;background:#0f172a;height:360px;margin-bottom:10px;">
+      <img id="galMainImg" src="" alt="Xonadon rasmi" style="width:100%;height:100%;object-fit:cover;">
+    </div>
+    <div id="galThumbs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;"></div>
+  </div>
+</div>
+
+<!-- Kadastr Verification Modal -->
+<div class="modal-backdrop" id="kadastrModal" onclick="if(event.target===this)closeModal('kadastrModal')">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span class="badge badge-teal">KADASTR & ANTI-FRAUD TEKSHIRUVI</span>
+      <button class="btn btn-sm" onclick="closeModal('kadastrModal')">✕</button>
+    </div>
+    <div id="kadastrModalBody"></div>
+  </div>
+</div>
+
+<!-- Add Roommate Modal -->
+<div class="modal-backdrop" id="roommateModal" onclick="if(event.target===this)closeModal('roommateModal')">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="font-weight:800;">Sherik izlash e’lonini qo‘shish</h3>
+      <button class="btn btn-sm" onclick="closeModal('roommateModal')">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div><label>Ismingiz va kursingiz</label><input id="rmName" placeholder="Masalan: Baxodir, 2-kurs"></div>
+      <div><label>Universitet</label><input id="rmUni" value="JIDU (UWED)"></div>
+      <div><label>Tuman va oylik byudjet (1 kishiga)</label><input id="rmBudget" value="Mirzo Ulug‘bek · 1 150 000 so‘m"></div>
+      <div><label>O‘zingiz haqingizda qisqacha</label><input id="rmBio" placeholder="Tartibli, sport bilan shug‘ullanaman, kechasi tinchlik kerak"></div>
+      <button class="btn btn-primary" onclick="addRoommate()">E’lonni joylash</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'legalrent_mvp_v3';
+
+const FALLBACK_IMGS = {"l0": "data:image/png;base64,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", "s0": "data:image/png;base64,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", "k0": "data:image/png;base64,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", "l1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAGQCAIAAACxkUZyAAAJA0lEQVR42u3dP2iUZxzA8SS8OHRKhg7i0iEeTW4QGhIQgoPYIVlCRoV26F7iJoSOEnBU9w4K6aSQyaGlQwkUDBZCuEtJM3QpFhySyamIgxCkmvNyef887/P7fCah/nnvee95vvldrpfxN//9OwYA1GvCEgCAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAgAADgAADgAADAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAA4AAAwACDAACDAAIMAAIMAAgwAAgwACAAAOAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAwHuKZv/5qfWNqv+Jo411tzlvnkWACRgAaMMEXIPuzKLbnLnVZWsAmIABAAEGAAEGAAQYAAQYACLJ/13Qz14cBLmXS3OdmA/8yt3bdjJgAgYABBgABBgAEGAAEGAAEGAAQIABQIABAAEGAAEGAAQYAAQYABBgABBgABBgAECAAUCAAQABBgABBgCGVVgC4Ky6M4sWoe16+9sWwQQMAAIMAAgwAAgwACDAACDAAIAAA4AAAwACDACN80lYQMn6B39ZhBTMdi5bBBMwACDAACDAACDAAIAAA4AAAwACDAACDAAIMAAIMAAgwAAgwAAgwACAAAOAAAMAAgwA7VZYAoCxsbHJO2un/afje/etDwIMUEd0T/ttYowAA1Se3tP+oAwjwAA1pVeGEWCAxtIrw5TFu6AB9U30b0aAAdRXgxFggPTqqMEIMEAzXdRgBBigmSJqMAIMqO9aqH8XAQaIW18NRoABQIABgg2ghmAEGAAEGCDM6GkIRoABQIABwgydhmAEGAAEGAAE2BIAgAADjCjNb7j6NjACDAACDAACDAAIMAAIMAAgwAAgwACAAAOAAAPU7PjefVeFAAMAAgwAAgwACDCQj9S+4eobwAgwAAgwQICh0/iLAAOAAAMEGD2NvwgwAAgwQIAB1PjLMIrsH+HSXCfmrQ30wFeX7WQ+WsHJO2vqiwkYIP8Wqi8CDFB3EdUXAQaou4vqiwAD1F1H9WUE+b8J69mLgyD38n/vuorzwK/cvW0nM0wjK3pPlvoiwACfLmWJGZZeBBig1gxLLwIMUGuGpRcBBignw+8MiLHoIsAAdcQYauB/QwIAAQYAAQYABBgABBgAEGAAEGAAQIABQIABAAEGAAEGAAEGAKrjhzEAJZvtXLYIYAIGAAEGAAQYAAQYAAQYABBgABBgAECAAUCAAYBh+CQs4Mx6+9sWAUzAACDAAIAAA4AAAwACDAACDAACDAAIMAAIMAAgwAAgwACAAAOAAAMAAgwAAgwAAgwACDAACDAAIMAAIMAAgAADgAADAAIMAAIMAAIMAAgwAAgwACDAACDAAIAAA4AAAwACDAACDAACDAAIMAAIMAAgwAAgwACAAAOAAAMAAgwAAgwAAgwA1KewBNC4+a+/twgw2M7PDwUY0F1obL9kU2IvQYP6gr1jAgbHBzDcJmr7KGwCBvUFu0mAwXkBxNhTAgwAAgy+VAdi7CwBBmcE2F8CDAAxCDAACDDkyOvPYJd9yAdxQFYO5y8mfoXTOy/dprJsLmwlfoW3nq+4TQIM0pvQdcpw9ul9/zpl+KO8BA3q64LV1wULMBAmZhocKmYa/KH8X4JemuvEvLWBHvjqsvq29+K9Fh0nY5sLW16LNgEDgAADIcffbB6C8TfUQxBgABBgAECAASB9+b8Lure/7TbnbWp9wyIAJmAAQIABQIABAAEGAAEGAAEGAAQYAAQYABBgABBgAECAAUCAAYAThSWAKkxduj7aH5ye7Vo9eOew3xtt0x3986sAg/SOcuLIMNJ7/m2YeIa9BA0J1bes0wci17f0/SjAEKW+Goz6prkrBRjyr68Go77ZN1iAAUCAwfhrCMb4G2MIFmAAEGAAEGAAQIABQIABAAEGAAEGAAQYAAQYKNH0zksPIY5bz1c8hJw0/OMIjzbW3QM8iwATMGCCdPEmSBcvwEC+GVPfUBlTXwEGDXbBGuyCk1BYAsipwYfzF6U3ToM3F7akV4ABeUPeOAMvQQOAAAOAAAMAAgwA+Si6M4tWAc7tgiWAlCUYOxMwAAgwAAgwAFCR4snTJ1YBzunqjZsWAVKWYOxMwAAgwAAgwACAAAOAAAMAAgwAAgwACDAACDAAIMAAIMAAIMAAgAADgAADAAIMAAIMAAgwAAgwACDAACDAABBJYQkgcY8f/GARiODqjZsmYABAgAFAgAEAAYYk/P7LT637m8E+EmAAMAEDyXyJbfzFPsp4HwkwJLrP1Rf7KO99JMCQ4tmhvthH2e+j8f7erpsNpRv5IwWkF4LsIwEGgAZ4CRoABBgABBgAqIifhgRBPfrumkVou29//M0imIABAAEGAAEGAAQYAAQYAAQYABBgABBgAKA8PogDMvflF68tAggwILRUeNP//PszyyLAgNaSxHNDlQUYkFsMyggwKC6eY3oswOA0TNbW8ecnv16ZfOV+5bfOetyI8f7erlUA0R2g+9U3J7/u/fHYvQu1zmJsAgbFheaft3oswKC70OTzWYkFGEQXGn6Si7EAg+6CsViAQXdBiRFgkF6oeWvIsACD7oKBWIBBesFAjACD9IIMCzBIL8hwFBOWANQX7CwTMDggwChsAgb1Bew1AQYnAthxAgzOAsC+E2BwCoDdJ8AAgACDL8DBHhRgAECAAUCAAUCAAQABhqr5dHiwBwUYAAQYfAEO2H0CDE4BsO8EGJwFgB0nwOBEAHutJQq3HwacCz6fEqTXBAzOCLCz8jHe39u1CvBJRmGQ3nJ5CRrOcGrIMEivAIMMg/QKMIQ8TZQYdFeAwUAM0ivAYCAG3UWAQYlBdwUYYp1HYozoIsBgLAbdFWCIfXLpMYorwEDD55oYI7oCDBiOUVwEGJyGeoziCjCQyFkpycitAAOpnKeqjNYKMJDQySvMQosAA8KM0CLA4GQfSKH1FQEG0m2DTisrAgy0qTStKLeOIsCAckNWJiwBAAgwAAgwACDAACDAAIAAA4AAAwACDAACDAAIMAAIMAAIMAAgwAAgwACAAAOAAAMAAgwAAgwACDAACDAACDAAIMAAIMAAwHm9Bca7QTW9gq04AAAAAElFTkSuQmCC", "s1": "data:image/png;base64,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", "k1": "data:image/png;base64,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", "l2": "data:image/png;base64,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", "s2": "data:image/png;base64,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", "k2": "data:image/png;base64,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"};
+
+const DEFAULT_LISTINGS = [
+  {
+    id: 'lr1',
+    title: 'JIDU (UWED) yonida 3 xonali yevro-kvartira',
+    district: 'Mirzo Ulug‘bek',
+    uni: 'JIDU (UWED)',
+    distText: 'JIDU ga 7 daqiqa piyoda',
+    price: 3600000,
+    rooms: 3,
+    capacity: 3,
+    gender: 'Yigitlarga beriladi',
+    kadastr: '10:08:03:02:14:5012',
+    owner: 'Karimov Rustam (+998 90 345-12-88)',
+    features: ['Wi-Fi', 'Kir yuvish mashinasi', 'O‘quv stoli', '0% Soliq'],
+    photos: [
+      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80'
+    ],
+    fbSet: ['l0', 's0', 'k0']
+  },
+  {
+    id: 'lr2',
+    title: 'Buyuk Ipak Yo‘li metrosi oldida 2 xonali uy',
+    district: 'Mirzo Ulug‘bek',
+    uni: 'JIDU (UWED)',
+    distText: 'Metroga 3 daqiqa · JIDU ga 1 bekat',
+    price: 3000000,
+    rooms: 2,
+    capacity: 3,
+    gender: 'Yigitlarga beriladi',
+    kadastr: '10:08:04:19:08:1124',
+    owner: 'Usmonova Dilfuza (+998 93 512-44-09)',
+    features: ['Konditsioner', 'Muzlatkich', 'Shartnoma tayyor'],
+    photos: [
+      'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=800&q=80'
+    ],
+    fbSet: ['l1', 's1', 'k1']
+  },
+  {
+    id: 'lr3',
+    title: 'INHA universiteti va Akademgorodok yonida 3 xonali uy',
+    district: 'Mirzo Ulug‘bek',
+    uni: 'INHA',
+    distText: 'INHA ga 8 daqiqa piyoda',
+    price: 3450000,
+    rooms: 3,
+    capacity: 3,
+    gender: 'Yigitlarga beriladi',
+    kadastr: '10:08:07:21:05:3319',
+    owner: 'Qodirov Otabek (+998 99 412-90-15)',
+    features: ['Optik internet', '3 ta dars stoli', 'ijara.soliq.uz'],
+    photos: [
+      'https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1565183928294-7063f23ce0f8?auto=format&fit=crop&w=800&q=80'
+    ],
+    fbSet: ['l2', 's2', 'k2']
+  },
+  {
+    id: 'lr4',
+    title: 'TATU va Moliya institutiga yaqin 3 xonali kvartira',
+    district: 'Yunusobod',
+    uni: 'TATU',
+    distText: 'TATU ga 10 daqiqa piyoda',
+    price: 3300000,
+    rooms: 3,
+    capacity: 3,
+    gender: 'Yigitlarga beriladi',
+    kadastr: '10:06:01:12:41:7730',
+    owner: 'Nazarov Shuhrat (+998 97 701-88-32)',
+    features: ['Tezkor Wi-Fi', 'Alohida yotoq joylar', '0% Soliq'],
+    photos: [
+      'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=800&q=80'
+    ],
+    fbSet: ['l0', 's1', 'k2']
+  },
+  {
+    id: 'lr5',
+    title: 'Minor metrosi oldida 2 xonali yangi ta’mirli kvartira',
+    district: 'Yunusobod',
+    uni: 'TATU',
+    distText: 'Minor metrosiga 4 daqiqa',
+    price: 2800000,
+    rooms: 2,
+    capacity: 2,
+    gender: 'Qizlarga beriladi',
+    kadastr: '10:06:04:08:19:4510',
+    owner: 'Xolmatova Barno (+998 90 618-23-40)',
+    features: ['Domofon', 'Yangi mebel', 'Kompensatsiya mos'],
+    photos: [
+      'https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80'
+    ],
+    fbSet: ['l1', 's0', 'k1']
+  },
+  {
+    id: 'lr6',
+    title: 'Talabalar shaharchasi (O‘zMU) yonida 2 xonali uy',
+    district: 'Olmazor',
+    uni: 'O‘zMU / TDTU',
+    distText: 'Beruniy metrosiga 5 daqiqa',
+    price: 2400000,
+    rooms: 2,
+    capacity: 2,
+    gender: 'Yigitlarga beriladi',
+    kadastr: '10:03:09:07:33:2098',
+    owner: 'Toshmatov Alisher (+998 91 404-19-77)',
+    features: ['Hamyonbop narx', 'Kompensatsiya mos', 'Mebelli'],
+    photos: [
+      'https://images.unsplash.com/photo-1536376072261-38c75010e6c9?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1556909212-d5b604d0c90d?auto=format&fit=crop&w=800&q=80'
+    ],
+    fbSet: ['l2', 's1', 'k0']
+  },
+  {
+    id: 'lr7',
+    title: 'Beruniy metrosi oldida 3 xonali keng xonadon',
+    district: 'Olmazor',
+    uni: 'O‘zMU / TDTU',
+    distText: 'TDTU ga 6 daqiqa piyoda',
+    price: 3200000,
+    rooms: 3,
+    capacity: 4,
+    gender: 'Yigitlarga beriladi',
+    kadastr: '10:03:11:02:48:9014',
+    owner: 'Ismoilov Sardor (+998 94 611-70-22)',
+    features: ['4 kishigacha', 'Kishi boshiga 800 ming', '378-modda'],
+    photos: [
+      'https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80'
+    ],
+    fbSet: ['l0', 's2', 'k1']
+  },
+  {
+    id: 'lr8',
+    title: 'TDIU (Narxoz) oldida qizlar uchun 3 xonali kvartira',
+    district: 'Chilonzor',
+    uni: 'TDIU (Narxoz)',
+    distText: 'Xalqlar do‘stligi metrosiga 6 daqiqa',
+    price: 3600000,
+    rooms: 3,
+    capacity: 3,
+    gender: 'Qizlarga beriladi',
+    kadastr: '10:09:02:15:60:8812',
+    owner: 'Sodiqova Malika (+998 90 882-11-50)',
+    features: ['Xavfsiz podyezd', 'Domofon', 'Yangi ta’mir'],
+    photos: [
+      'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80'
+    ],
+    fbSet: ['l1', 's2', 'k2']
+  },
+  {
+    id: 'lr9',
+    title: 'Novza metrosi yonida 2 xonali talaba yigitlar uyi',
+    district: 'Chilonzor',
+    uni: 'TDIU (Narxoz)',
+    distText: 'Novza metrosiga 4 daqiqa',
+    price: 2700000,
+    rooms: 2,
+    capacity: 3,
+    gender: 'Yigitlarga beriladi',
+    kadastr: '10:09:07:14:22:5591',
+    owner: 'Raxmonov Bekzod (+998 93 309-84-11)',
+    features: ['Metro yonida', 'Konditsioner', 'Shartnoma tayyor'],
+    photos: [
+      'https://images.unsplash.com/photo-1560185008-b033106af5c3?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1505693314120-0d443867891c?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=800&q=80'
+    ],
+    fbSet: ['l2', 's0', 'k1']
+  },
+  {
+    id: 'lr10',
+    title: 'Westminster va Turin talabalari uchun 3 xonali uy',
+    district: 'Mirobod',
+    uni: 'WIUT / Turin',
+    distText: 'Oybek metrosiga 8 daqiqa',
+    price: 4200000,
+    rooms: 3,
+    capacity: 3,
+    gender: 'Yigitlarga beriladi',
+    kadastr: '10:02:11:04:19:6340',
+    owner: 'Mirzayev Bahrom (+998 99 300-67-21)',
+    features: ['Zamonaviy jihozlar', '378-modda 0% soliq', 'Kadastr OK'],
+    photos: [
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1617104678098-de229db51175?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1565183928294-7063f23ce0f8?auto=format&fit=crop&w=800&q=80'
+    ],
+    fbSet: ['l0', 's0', 'k2']
+  },
+  {
+    id: 'lr11',
+    title: 'Shota Rustaveli / TDPU yonida 2 xonali kvartira',
+    district: 'Yakkasaroy',
+    uni: 'TDPU',
+    distText: 'Pedagogika universitetiga 9 daqiqa',
+    price: 2900000,
+    rooms: 2,
+    capacity: 3,
+    gender: 'Qizlarga beriladi',
+    kadastr: '10:04:06:18:11:7420',
+    owner: 'G‘aniyeva Nilufar (+998 90 554-19-03)',
+    features: ['Tinch hovli', 'Kir yuvish mashinasi', 'ijara.soliq.uz'],
+    photos: [
+      'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=800&q=80'
+    ],
+    fbSet: ['l1', 's1', 'k0']
+  },
+  {
+    id: 'lr12',
+    title: 'Toshkent tibbiyot akademiyasi (TMA) yaqinida 3 xonali uy',
+    district: 'Shayxontohur',
+    uni: 'TMA',
+    distText: 'G‘afur G‘ulom metrosiga 7 daqiqa',
+    price: 3150000,
+    rooms: 3,
+    capacity: 3,
+    gender: 'Yigitlarga beriladi',
+    kadastr: '10:05:09:13:27:8105',
+    owner: 'Yo‘ldoshev Farrux (+998 97 441-62-90)',
+    features: ['Wi-Fi', 'Muzlatkich & Plita', '0% Soliq (378-modda)'],
+    photos: [
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1556909212-d5b604d0c90d?auto=format&fit=crop&w=800&q=80'
+    ],
+    fbSet: ['l2', 's2', 'k1']
+  }
+];
+
+const DEFAULT_ROOMMATES = [
+  { id: 'rm1', name: 'Azizbek, 2-kurs', uni: 'JIDU (UWED)', budget: 'Mirzo Ulug‘bek · 1 100 000 so‘m', bio: 'Xalqaro iqtisodiyot fakulteti. Tartibli, chekmaydi, 2 nafar sherik izlayapti.' },
+  { id: 'rm2', name: 'Sardorbek, 3-kurs', uni: 'TATU', budget: 'Yunusobod · 1 000 000 so‘m', bio: 'Dasturlash yo‘nalishi. Kechqurun dars qiladigan tinch sheriklar kerak.' },
+  { id: 'rm3', name: 'Madina, 2-kurs', uni: 'TDIU (Narxoz)', budget: 'Chilonzor · 1 200 000 so‘m', bio: 'Metroga yaqin 3 xonali uyga 1 nafar qiz sherik izlayapmiz.' },
+  { id: 'rm4', name: 'Jahongir, 1-kurs', uni: 'INHA', budget: 'Mirzo Ulug‘bek · 1 150 000 so‘m', bio: 'Kompyuter injiniringi. INHA yonidagi 3 xonali uyga 2 nafar sherik kerak.' }
+];
+
+let state = loadState();
+let generatedOtp = '';
+let otpInterval = null;
+let cardPhotoIndex = {};
+let uploadedPhotoDataUrls = [];
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    user: null,
+    listings: DEFAULT_LISTINGS,
+    roommates: DEFAULT_ROOMMATES,
+    savedIds: ['lr1', 'lr4'],
+    contracts: [
+      { id: 'LR-2026-01', address: 'Mirzo Ulug‘bek tumani, Buyuk Ipak Yo‘li 42-18', rent: 3600000, date: '27.11.2026' }
+    ],
+    theme: 'light',
+    lang: 'uz'
+  };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function fmt(n) {
+  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+}
+
+/* ==================== AUTH & SMS OTP FLOW ==================== */
+function togglePassVisibility() {
+  const inp = document.getElementById('authPass');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function sendSmsCode() {
+  const name = document.getElementById('authName').value.trim();
+  const phone = document.getElementById('authPhone').value.trim();
+  if (!name) return showToast('Avval ism va sharifingizni kiriting!');
+  if (phone.length < 9) return showToast('To‘g‘ri telefon raqamini kiriting!');
+
+  generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+  document.getElementById('smsBannerCode').textContent = generatedOtp;
+  document.getElementById('smsBanner').classList.add('show');
+
+  let sec = 60;
+  clearInterval(otpInterval);
+  const timerEl = document.getElementById('otpTimerText');
+  timerEl.textContent = `SMS yuborildi (${sec}s)`;
+  otpInterval = setInterval(() => {
+    sec--;
+    if (sec <= 0) {
+      clearInterval(otpInterval);
+      timerEl.textContent = 'Kod muddati tugadi';
+    } else {
+      timerEl.textContent = `SMS yuborildi (${sec}s)`;
+    }
+  }, 1000);
+
+  const boxes = document.querySelectorAll('.otp-box');
+  boxes.forEach(b => b.value = '');
+  boxes[0].focus();
+  showToast('📲 SMS tasdiqlash kodi raqamingizga yuborildi!');
+}
+
+function autoFillOtp() {
+  if (!generatedOtp) return;
+  const boxes = document.querySelectorAll('.otp-box');
+  generatedOtp.split('').forEach((digit, idx) => {
+    if (boxes[idx]) boxes[idx].value = digit;
+  });
+  document.getElementById('smsBanner').classList.remove('show');
+  showToast('SMS kod kiritildi! Endi «Tasdiqlash» tugmasini bosing.');
+}
+
+function otpNext(el, idx) {
+  el.value = el.value.replace(/\D/g, '');
+  const boxes = document.querySelectorAll('.otp-box');
+  if (el.value && idx < 5) boxes[idx + 1].focus();
+}
+
+function otpBack(e, idx) {
+  const boxes = document.querySelectorAll('.otp-box');
+  if (e.key === 'Backspace' && !boxes[idx].value && idx > 0) {
+    boxes[idx - 1].focus();
+  }
+}
+
+function verifyAndLogin() {
+  const name = document.getElementById('authName').value.trim();
+  const phone = document.getElementById('authPhone').value.trim();
+  const pass = document.getElementById('authPass').value.trim();
+  const enteredOtp = Array.from(document.querySelectorAll('.otp-box')).map(b => b.value).join('');
+
+  if (!name || !phone || pass.length < 4) {
+    return showToast('Ism-sharif, telefon raqami va parolni to‘liq kiriting!');
+  }
+  if (!generatedOtp) {
+    return showToast('Avval «📲 SMS kod olish» tugmasini bosing!');
+  }
+  if (enteredOtp !== generatedOtp) {
+    return showToast('❌ SMS kod noto‘g‘ri! Yuqoridagi SMS xabardagi 6 xonali kodni kiriting.');
+  }
+
+  state.user = { name, phone, verified: true };
+  saveState();
+  document.getElementById('smsBanner').classList.remove('show');
+  enterApp();
+  showToast(`Xush kelibsiz, ${name}! SMS tasdiqlandi ✅`);
+}
+
+function enterApp() {
+  document.getElementById('authGate').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+  if (state.user) {
+    document.getElementById('profFullName').textContent = state.user.name;
+    document.getElementById('profPhoneText').textContent = `${state.user.phone} · SMS tasdiqlangan ⭐`;
+    const initials = state.user.name.split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'LR';
+    document.getElementById('profAvatar').textContent = initials;
+    document.getElementById('cStudent').value = state.user.name;
+    document.getElementById('cUni').value = `JIDU (UWED) · ${state.user.phone}`;
+    updateContractPreview();
+  }
+  renderHomeFeatured();
+  renderCatalog();
+  renderRoommates();
+  renderProfile();
+}
+
+function logoutUser() {
+  state.user = null;
+  generatedOtp = '';
+  saveState();
+  document.querySelectorAll('.otp-box').forEach(b => b.value = '');
+  document.getElementById('otpTimerText').textContent = 'Avval «SMS kod olish» ni bosing';
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('authGate').style.display = 'flex';
+  showToast('Tizimdan chiqdingiz. Qayta kirish uchun SMS kod oling.');
+}
+
+/* ==================== NAVIGATION, THEME, I18N ==================== */
+function switchTab(name) {
+  document.querySelectorAll('.section-view').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  if (name === 'home') renderHomeFeatured();
+  if (name === 'catalog') renderCatalog();
+  if (name === 'roommates') renderRoommates();
+  if (name === 'profile') renderProfile();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  saveState();
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+}
+
+const I18N = {
+  uz: {
+    heroTitle: 'Toshkent talabalari uchun maklersiz va qonuniy ijara ekotizimi.',
+    heroSub: '50% makler komissiyasi o‘rniga bor-yo‘g‘i 200 000 so‘m qat’iy to‘lov. Real rasmli kadastr uylari, «Yigitlarga beriladi» filtri va ijara.soliq.uz orqali oylik davlat kompensatsiyasi.'
+  },
+  ru: {
+    heroTitle: 'Легальная аренда жилья для студентов Ташкента без маклеров.',
+    heroSub: 'Фиксированная оплата 200 000 сум вместо 50% комиссии риелтора. Реальные фото квартир, проверенный кадастр и госкомпенсация через ijara.soliq.uz.'
+  },
+  en: {
+    heroTitle: 'Broker-free, legally verified student housing ecosystem in Tashkent.',
+    heroSub: 'Flat 200,000 UZS fee instead of 50% broker commission. Real apartment photo galleries, verified cadastre, and ijara.soliq.uz subsidy support.'
+  }
+};
+
+function changeLang(l) {
+  state.lang = l;
+  document.getElementById('heroTitle').textContent = I18N[l].heroTitle;
+  document.getElementById('heroSub').textContent = I18N[l].heroSub;
+  saveState();
+  showToast('Til o‘zgartirildi: ' + l.toUpperCase());
+}
+
+/* ==================== CALCULATOR ==================== */
+function updateCalc() {
+  const rent = +document.getElementById('calcRent').value;
+  const students = +document.getElementById('calcStudents').value;
+  const withComp = document.getElementById('calcCompCheck').checked;
+
+  document.getElementById('calcRentLabel').textContent = fmt(rent) + ' so‘m';
+  document.getElementById('calcRoomsLabel').textContent = students + ' nafar talaba';
+
+  const makler = rent * 0.4;
+  const saved = makler - 200000;
+  const perStudent = rent / students;
+  const comp = withComp ? 375000 * 10 : 0;
+
+  document.getElementById('resMakler').textContent = fmt(makler) + ' so‘m';
+  document.getElementById('resPerStudent').textContent = fmt(perStudent) + ' so‘m / oy';
+  document.getElementById('resSaved').textContent = fmt(saved) + ' so‘m';
+  document.getElementById('resComp').textContent = withComp ? fmt(comp) + ' so‘m (10 oy)' : '0 so‘m';
+}
+
+/* ==================== APARTMENT CARDS & PHOTO GALLERIES ==================== */
+function getFallbackSrc(item, idx) {
+  const key = (item.fbSet && item.fbSet[idx]) ? item.fbSet[idx] : 'l0';
+  return FALLBACK_IMGS[key] || FALLBACK_IMGS['l0'];
+}
+
+function buildAptCardHtml(item) {
+  const idx = cardPhotoIndex[item.id] || 0;
+  const photoUrl = item.photos[idx] || item.photos[0];
+  const fbUrl = getFallbackSrc(item, idx);
+  const perPerson = Math.round(item.price / item.capacity);
+  const isSaved = state.savedIds.includes(item.id);
+  const roomLabels = ['Mehmonxona', 'Yotoq / Dars xonasi', 'Oshxona'];
+
+  return `
+    <div class="card apt-card">
+      <div>
+        <div class="apt-photo-wrap">
+          <img id="img-${item.id}" src="${photoUrl}" onerror="this.onerror=null;this.src='${fbUrl}';" alt="${item.title}">
+          <div class="photo-top-badges">
+            <span class="photo-pill-dark">✅ Kadastr OK</span>
+            <span class="photo-pill-green">${item.gender}</span>
+          </div>
+          <div class="photo-nav-bar">
+            <div class="photo-dots">
+              ${item.photos.map((_, i) => `<button class="photo-dot ${i === idx ? 'active' : ''}" onclick="setCardPhoto('${item.id}', ${i})" title="${roomLabels[i] || 'Rasm'}"></button>`).join('')}
+            </div>
+            <button class="photo-gallery-btn" onclick="openGallery('${item.id}')">🖼️ ${item.photos.length} ta rasm</button>
+          </div>
+        </div>
+
+        <div style="font-size:0.78rem;font-weight:700;color:var(--teal);margin-bottom:3px;">📍 ${item.district} · ${item.distText}</div>
+        <h3 style="font-size:1.02rem;font-weight:800;margin-bottom:4px;">${item.title}</h3>
+        <div style="font-size:0.8rem;color:var(--muted);">${item.rooms} xona · ${item.capacity} talabagacha · ${item.owner.split('(')[0].trim()}</div>
+
+        <div class="apt-meta">
+          ${item.features.map(f => `<span class="badge badge-navy">${f}</span>`).join('')}
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:11px;margin-top:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
+          <div>
+            <div class="apt-price">${fmt(item.price)} so‘m<span style="font-size:0.76rem;font-weight:500;color:var(--muted);"> / oy</span></div>
+            <div style="font-size:0.78rem;color:var(--gold);font-weight:700;">Kishi boshiga: ~${fmt(perPerson)} so‘m</div>
+          </div>
+          <button class="btn btn-sm" onclick="toggleSave('${item.id}')">${isSaved ? '❤️ Saqlangan' : '🤍 Saqlash'}</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn btn-sm" onclick="inspectKadastr('${item.id}')">🔍 Kadastr</button>
+          <button class="btn btn-primary btn-sm" onclick="useForContract('${item.id}')">📄 Shartnoma</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function setCardPhoto(id, idx) {
+  cardPhotoIndex[id] = idx;
+  renderHomeFeatured();
+  renderCatalog();
+}
+
+function openGallery(id) {
+  const item = state.listings.find(x => x.id === id);
+  if (!item) return;
+  document.getElementById('galTitle').textContent = item.title;
+  const mainImg = document.getElementById('galMainImg');
+  mainImg.src = item.photos[0];
+  mainImg.onerror = () => { mainImg.src = getFallbackSrc(item, 0); };
+
+  const labels = ['1. Mehmonxona / Asosiy xona', '2. Yotoq va dars xonasi', '3. Oshxona va jihozlar'];
+  document.getElementById('galThumbs').innerHTML = item.photos.map((p, i) => `
+    <div style="cursor:pointer;border:2px solid var(--border);border-radius:10px;overflow:hidden;" onclick="selectGalleryImg('${id}', ${i})">
+      <img src="${p}" onerror="this.onerror=null;this.src='${getFallbackSrc(item, i)}';" style="width:100%;height:78px;object-fit:cover;display:block;">
+      <div style="font-size:0.72rem;font-weight:700;padding:4px 6px;background:var(--surface-soft);">${labels[i] || 'Rasm ' + (i+1)}</div>
+    </div>
+  `).join('');
+  openModal('galleryModal');
+}
+
+function selectGalleryImg(id, idx) {
+  const item = state.listings.find(x => x.id === id);
+  if (!item) return;
+  const mainImg = document.getElementById('galMainImg');
+  mainImg.src = item.photos[idx];
+  mainImg.onerror = () => { mainImg.src = getFallbackSrc(item, idx); };
+}
+
+function renderHomeFeatured() {
+  const el = document.getElementById('homeFeaturedGrid');
+  if (el) el.innerHTML = state.listings.slice(0, 3).map(buildAptCardHtml).join('');
+}
+
+function renderCatalog() {
+  const d = document.getElementById('fDistrict').value;
+  const u = document.getElementById('fUni').value;
+  const maxP = +document.getElementById('fMaxPrice').value;
+  const g = document.getElementById('fGender').value;
+
+  const filtered = state.listings.filter(item =>
+    (!d || item.district === d) &&
+    (!u || item.uni === u) &&
+    (item.price <= maxP) &&
+    (!g || item.gender === g)
+  );
+
+  document.getElementById('statListings').textContent = state.listings.length + ' ta';
+  const grid = document.getElementById('catalogGrid');
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">Tanlangan filtrlar bo‘yicha uy topilmadi. Filtrlarni kengaytirib ko‘ring.</div>';
+    return;
+  }
+  grid.innerHTML = filtered.map(buildAptCardHtml).join('');
+}
+
+function toggleSave(id) {
+  if (state.savedIds.includes(id)) {
+    state.savedIds = state.savedIds.filter(x => x !== id);
+    showToast('Saqlanganlardan olib tashlandi');
+  } else {
+    state.savedIds.push(id);
+    showToast('Sevimli uylarga saqlandi ❤️');
+  }
+  saveState();
+  renderHomeFeatured();
+  renderCatalog();
+}
+
+function inspectKadastr(id) {
+  const item = state.listings.find(x => x.id === id);
+  if (!item) return;
+  document.getElementById('kadastrModalBody').innerHTML = `
+    <h3 style="font-size:1.15rem;font-weight:800;margin-bottom:8px;">${item.title}</h3>
+    <div style="background:var(--surface-soft);border:1px solid var(--border);padding:14px;border-radius:12px;font-size:0.88rem;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;"><span>Kadastr raqami:</span><b>${item.kadastr}</b></div>
+      <div style="display:flex;justify-content:space-between;"><span>Mulkdor shaxsi:</span><b>${item.owner}</b></div>
+      <div style="display:flex;justify-content:space-between;"><span>Taqiq / Garov holati:</span><b style="color:var(--teal);">Toza (taqiq mavjud emas)</b></div>
+      <div style="display:flex;justify-content:space-between;"><span>Soliq imtiyozi:</span><b style="color:var(--gold);">SK 378-modda (0% daromad solig‘i)</b></div>
+      <div style="display:flex;justify-content:space-between;"><span>Avans xavfsizligi:</span><b>Uyni ko‘rmasdan 0 so‘m to‘lov</b></div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="closeModal('kadastrModal');useForContract('${item.id}')">Shu uy bilan shartnoma tuzish →</button>
+  `;
+  openModal('kadastrModal');
+}
+
+function useForContract(id) {
+  const item = state.listings.find(x => x.id === id);
+  if (!item) return;
+  document.getElementById('cLandlord').value = item.owner.split('(')[0].trim();
+  document.getElementById('cKadastr').value = item.kadastr;
+  document.getElementById('cAddress').value = 'Toshkent sh., ' + item.district + ' tumani — ' + item.title;
+  document.getElementById('cRent').value = item.price;
+  updateContractPreview();
+  switchTab('contract');
+  showToast('Uy ma’lumotlari shartnomaga yuklandi!');
+}
+
+/* ==================== AI MATCHER & LEGAL CHAT ==================== */
+function runAiMatcher() {
+  const uni = document.getElementById('aiUni').value;
+  const budgetPerPerson = +document.getElementById('aiBudget').value;
+  const count = +document.getElementById('aiCount').value;
+  const gender = document.getElementById('aiGender').value;
+  const totalBudget = budgetPerPerson * count;
+
+  const matches = state.listings
+    .filter(x => x.gender === gender && x.price <= totalBudget + 450000)
+    .sort((a, b) => (a.uni === uni ? -1 : 1));
+
+  const box = document.getElementById('aiMatchOutput');
+  if (!matches.length) {
+    box.innerHTML = `<div style="padding:12px;border-radius:12px;background:var(--surface-soft);font-size:0.88rem;">Jami <b>${fmt(totalBudget)} so‘m</b> byudjetga mos uy topilmadi. Xonadoshlar sonini 3–4 nafarga oshirib ko‘ring.</div>`;
+    return;
+  }
+
+  box.innerHTML = `
+    <div style="font-size:0.84rem;font-weight:700;color:var(--teal);margin-bottom:8px;">✨ Sizning ${fmt(totalBudget)} so‘mlik umumiy byudjetingizga eng mos ${matches.length} ta variant:</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      ${matches.slice(0, 3).map(m => {
+        const each = Math.round(m.price / count);
+        const netAfterComp = Math.max(0, each - 375000);
+        return `
+          <div style="padding:12px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);display:flex;gap:12px;align-items:center;">
+            <img src="${m.photos[0]}" onerror="this.onerror=null;this.src='${getFallbackSrc(m,0)}';" style="width:74px;height:64px;border-radius:10px;object-fit:cover;flex-shrink:0;">
+            <div style="flex:1;">
+              <div style="font-weight:800;font-size:0.9rem;">${m.title}</div>
+              <div style="font-size:0.78rem;color:var(--muted);">${m.distText} · Kadastr: ${m.kadastr}</div>
+              <div style="font-size:0.82rem;margin-top:3px;">Kishi boshiga: <b>${fmt(each)} so‘m</b> (kompensatsiyadan keyin ~<b style="color:var(--teal);">${fmt(netAfterComp)} so‘m</b>)</div>
+              <button class="btn btn-primary btn-sm" style="margin-top:6px;" onclick="useForContract('${m.id}')">Shartnoma tuzish</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function addChatMsg(role, text) {
+  const box = document.getElementById('legalChat');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function askLegal(q) {
+  addChatMsg('user', q);
+  const low = q.toLowerCase();
+  let ans = 'LegalRent yuridik bazasi bo‘yicha: barcha shartnomalar O‘zbekiston Respublikasi Fuqarolik kodeksi asosida tuziladi va ijara.soliq.uz orqali bepul ro‘yxatdan o‘tkaziladi.';
+  if (low.includes('378') || low.includes('soliq')) {
+    ans = '📜 Soliq kodeksining 378-moddasiga ko‘ra, uy-joylarni talabalarga ijaraga berishdan olingan daromadlar jismoniy shaxslardan olinadigan daromad solig‘idan (12%) TO‘LIQ OZOD QILINGAN (0% stavka). Shu sababli uy egasi soliq to‘lashdan qo‘rqmasdan rasmiy shartnoma tuzadi.';
+  } else if (low.includes('kompensatsiya') || low.includes('ijara.soliq')) {
+    ans = '💰 Davlat ijara kompensatsiyasi: ijara.soliq.uz tizimida rasmiy ijara shartnomasi ro‘yxatdan o‘tkazilgach, talabaga har oyda Toshkent shahrida BHMning 1 baravarigacha (375 000 so‘mgacha) ijara to‘lovining bir qismi davlat byudjetidan qoplab beriladi.';
+  } else if (low.includes('subijara') || low.includes('ortiqcha')) {
+    ans = '🚫 Subijara taqiqi: LegalRent shartnomasining 1.2 va 1.3-bandlarida xonadonda yashovchi barcha talabalarning F.I.Sh. qat’iy yoziladi. Ro‘yxatdan tashqari begona shaxslarni kiritish yoki subijaraga berish taqiqlanadi — bu uy egasining mulkini himoya qiladi.';
+  } else if (low.includes('firibgar') || low.includes('fraud')) {
+    ans = '🛡️ 3 bosqichli Anti-Fraud himoyasi:\n1) SMS va Shaxs tasdiqlanmaguncha e’lon joylanmaydi;\n2) Kadastr raqami va mulkdor pasporti tekshiriladi;\n3) Uyni ko‘rishdan oldin karta orqali avans/bo‘nak olish taqiqlanadi.';
+  }
+  setTimeout(() => addChatMsg('bot', ans), 220);
+}
+
+function sendLegalInput() {
+  const inp = document.getElementById('legalInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  inp.value = '';
+  askLegal(val);
+}
+
+/* ==================== ROOMMATES ==================== */
+function renderRoommates() {
+  document.getElementById('roommatesGrid').innerHTML = state.roommates.map(r => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="badge badge-teal">${r.uni}</span>
+        <span style="font-size:0.78rem;color:var(--muted);">SMS tasdiqlangan talaba</span>
+      </div>
+      <h3 style="font-size:1.05rem;font-weight:800;">${r.name}</h3>
+      <div style="font-size:0.84rem;font-weight:700;color:var(--gold);margin:4px 0 8px;">${r.budget}</div>
+      <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">${r.bio}</p>
+      <button class="btn btn-primary btn-sm" style="width:100%;" onclick="showToast('${r.name} ga sheriklik so‘rovi yuborildi!')">🤝 Sherik bo‘lish uchun yozish</button>
+    </div>
+  `).join('');
+}
+
+function addRoommate() {
+  const name = document.getElementById('rmName').value.trim();
+  const uni = document.getElementById('rmUni').value.trim();
+  const budget = document.getElementById('rmBudget').value.trim();
+  const bio = document.getElementById('rmBio').value.trim();
+  if (!name || !bio) return showToast('Ism va qisqacha ma’lumot kiriting');
+  state.roommates.unshift({ id: 'rm' + Date.now(), name, uni, budget, bio });
+  saveState();
+  closeModal('roommateModal');
+  renderRoommates();
+  showToast('Sherik izlash e’loningiz joylandi!');
+}
+
+/* ==================== CONTRACT PREVIEW & SAVE ==================== */
+function updateContractPreview() {
+  const l = document.getElementById('cLandlord').value;
+  const k = document.getElementById('cKadastr').value;
+  const a = document.getElementById('cAddress').value;
+  const s = document.getElementById('cStudent').value;
+  const u = document.getElementById('cUni').value;
+  const co = document.getElementById('cCoTenants').value;
+  const r = +document.getElementById('cRent').value;
+  const dep = +document.getElementById('cDeposit').value;
+  const m = document.getElementById('cMonths').value;
+
+  document.getElementById('docLandlord').textContent = l;
+  document.getElementById('docSignLandlord').textContent = l;
+  document.getElementById('docKadastr').textContent = k;
+  document.getElementById('docAddress').textContent = a;
+  document.getElementById('docStudent').textContent = s;
+  document.getElementById('docSignStudent').textContent = s;
+  document.getElementById('docUni').textContent = u;
+  document.getElementById('docCoTenants').textContent = co;
+  document.getElementById('docRent').textContent = fmt(r);
+  document.getElementById('docDeposit').textContent = fmt(dep);
+  document.getElementById('docMonths').textContent = m;
+}
+
+function saveContract() {
+  const address = document.getElementById('cAddress').value;
+  const rent = +document.getElementById('cRent').value;
+  state.contracts.unshift({
+    id: 'LR-2026-0' + (state.contracts.length + 1),
+    address,
+    rent,
+    date: '27.11.2026'
+  });
+  saveState();
+  document.getElementById('statContracts').textContent = state.contracts.length + ' ta';
+  showToast('Yuridik shartnoma profilingizga saqlandi! ✅');
+}
+
+/* ==================== PUBLISH LISTING WITH REAL PHOTO UPLOAD ==================== */
+function previewUploadedPhotos(input) {
+  uploadedPhotoDataUrls = [];
+  const box = document.getElementById('uploadPreviewRow');
+  box.innerHTML = '';
+  const files = Array.from(input.files || []).slice(0, 3);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      uploadedPhotoDataUrls.push(e.target.result);
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.style.cssText = 'width:84px;height:62px;object-fit:cover;border-radius:8px;border:1px solid var(--border);';
+      box.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function publishListing() {
+  const title = document.getElementById('newTitle').value.trim();
+  if (!title) return showToast('E’lon sarlavhasini kiriting');
+
+  const photos = uploadedPhotoDataUrls.length
+    ? uploadedPhotoDataUrls
+    : [
+        'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80'
+      ];
+
+  const item = {
+    id: 'lr' + Date.now(),
+    title,
+    district: document.getElementById('newDistrict').value,
+    uni: document.getElementById('newUni').value,
+    distText: 'Yangi joylangan · Kadastr OK',
+    price: +document.getElementById('newPrice').value,
+    rooms: +document.getElementById('newRooms').value,
+    capacity: +document.getElementById('newCap').value,
+    gender: document.getElementById('newGender').value,
+    kadastr: document.getElementById('newKadastr').value,
+    owner: document.getElementById('newOwner').value,
+    features: ['Yangi e’lon', '0% Soliq (378-modda)', 'Kadastr OK'],
+    photos,
+    fbSet: ['l0', 's0', 'k0']
+  };
+  state.listings.unshift(item);
+  saveState();
+  document.getElementById('newTitle').value = '';
+  document.getElementById('uploadPreviewRow').innerHTML = '';
+  uploadedPhotoDataUrls = [];
+  switchTab('catalog');
+  showToast('Kadastr tasdiqlandi! Yangi rasmli uy katalogga qo‘shildi ✅');
+}
+
+/* ==================== PROFILE ==================== */
+function renderProfile() {
+  document.getElementById('profSavedCount').textContent = state.savedIds.length + ' ta';
+  document.getElementById('profContractCount').textContent = state.contracts.length + ' ta';
+  document.getElementById('statContracts').textContent = state.contracts.length + ' ta';
+
+  const savedItems = state.listings.filter(x => state.savedIds.includes(x.id));
+  document.getElementById('profileLists').innerHTML = `
+    <div><b>Saqlangan shartnomalar:</b></div>
+    ${state.contracts.map(c => `<div style="padding:10px;border-radius:10px;background:var(--surface-soft);border:1px solid var(--border);">📄 <b>${c.id}</b> — ${c.address} (${fmt(c.rent)} so‘m/oy)</div>`).join('')}
+    <div style="margin-top:6px;"><b>Sevimli uylar:</b></div>
+    ${savedItems.length ? savedItems.map(s => `<div style="padding:10px;border-radius:10px;background:var(--surface-soft);border:1px solid var(--border);">🏠 <b>${s.title}</b> — ${fmt(s.price)} so‘m</div>`).join('') : '<div style="color:var(--muted);">Hozircha saqlangan uy yo‘q</div>'}
+  `;
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function resetDemo() {
+  const currentUser = state.user;
+  localStorage.removeItem(STORAGE_KEY);
+  state = loadState();
+  state.user = currentUser;
+  saveState();
+  applyTheme();
+  renderHomeFeatured();
+  renderCatalog();
+  renderRoommates();
+  renderProfile();
+  showToast('Demo ma’lumotlar tiklandi!');
+}
+
+/* ==================== INIT ==================== */
+applyTheme();
+updateCalc();
+if (state.user && state.user.verified) {
+  enterApp();
+}
+</script>
+</body>
+</html>
